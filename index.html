@@ -548,7 +548,7 @@ footer p{margin:.2rem 0}
       <code>id_producto</code> como PK, <code>nombre</code>, <code>precio</code> y
       <code>stock</code>. Usá tipos correctos.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE…"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -562,7 +562,7 @@ footer p{margin:.2rem 0}
       Escribí un <strong>INSERT INTO</strong> para cargar un producto con
       <code>nombre</code>, <code>precio</code> y <code>stock</code>. Usá <strong>VALUES</strong>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="INSERT INTO…"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -577,7 +577,7 @@ footer p{margin:.2rem 0}
       <code>nombre</code> y el <code>precio</code> de todos los productos,
       ordenados de menor a mayor precio. No hace falta usar relaciones ni JOIN.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT nombre, precio…"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -596,7 +596,7 @@ footer p{margin:.2rem 0}
       <code>FOREIGN KEY ... REFERENCES clientes(id_cliente)</code>. Recordá que en SQL los nombres
       de tabla van en plural.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE clientes (...);\nCREATE TABLE pedidos (...);"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -622,7 +622,7 @@ footer p{margin:.2rem 0}
       cuyo <code>nombre</code> sea exactamente <code>'Cuaderno'</code>. Usá
       <code>WHERE nombre = 'Cuaderno'</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT nombre, precio FROM productos WHERE ...;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -638,7 +638,7 @@ footer p{margin:.2rem 0}
       <code>nombre</code> y <code>precio</code> de todos los productos, ordenados de
       <strong>mayor a menor precio</strong>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT nombre, precio FROM productos ORDER BY precio DESC;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -656,7 +656,7 @@ footer p{margin:.2rem 0}
       escribí una consulta que devuelva <code>nombre</code> y <code>stock</code> de los productos
       con <strong>más de 10 unidades</strong> en stock, usando <code>WHERE stock &gt; 10</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE IF NOT EXISTS productos (...);&#10;SELECT nombre, stock FROM productos WHERE stock > 10;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -674,7 +674,7 @@ footer p{margin:.2rem 0}
       <strong>menos de 1000</strong>, con <code>WHERE precio &lt; 1000</code>. No incluyas los que
       cuestan exactamente 1000.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE IF NOT EXISTS productos (...);&#10;SELECT nombre, precio FROM productos WHERE precio < 1000;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -691,7 +691,7 @@ footer p{margin:.2rem 0}
       <strong>5 primeros productos ordenados alfabéticamente</strong>. Necesitás
       <code>ORDER BY nombre</code> y, al final, <code>LIMIT 5</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE IF NOT EXISTS productos (...);&#10;SELECT nombre FROM productos ORDER BY nombre LIMIT 5;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -706,7 +706,7 @@ footer p{margin:.2rem 0}
       «cualquier cantidad de caracteres». Mostrá <code>nombre</code> y <code>precio</code> de los
       productos cuyo nombre <strong>empieza con «Cu»</strong>: <code>WHERE nombre LIKE 'Cu%'</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT nombre, precio FROM productos WHERE nombre LIKE 'Cu%';"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -721,7 +721,7 @@ footer p{margin:.2rem 0}
       con el nombre <code>cantidad_productos</code> y el total de productos de la tabla:
       <code>SELECT COUNT(*) AS cantidad_productos FROM productos;</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT COUNT(*) AS cantidad_productos FROM productos;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -736,7 +736,7 @@ footer p{margin:.2rem 0}
       tener el mismo <code>stock</code>. Mostrá la lista de <strong>stocks distintos</strong> sin
       repetir: <code>SELECT DISTINCT stock FROM productos;</code>.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="SELECT DISTINCT stock FROM productos;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
     <div class="acciones">
       <button type="button" class="accion corregir">✅ Corregir</button>
       <button type="button" class="accion limpiar">Limpiar</button>
@@ -872,7 +872,7 @@ footer p{margin:.2rem 0}
       <code>FOREIGN KEY (id_autor) REFERENCES autores(id_autor)</code> dentro de
       <code>libros</code>. Creá primero la tabla referenciada.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="CREATE TABLE autores (...);\nCREATE TABLE libros (...);"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
   </article>
 
   <article class="ejercicio" data-id="evg-bd2">
@@ -883,7 +883,7 @@ footer p{margin:.2rem 0}
       <code>id_autor</code> con un valor que exista en <code>autores</code> para respetar la
       integridad referencial.
     </p>
-    <textarea class="respuesta" spellcheck="false" placeholder="INSERT INTO autores ...;\nINSERT INTO libros ...;"></textarea>
+    <textarea class="respuesta" spellcheck="false"></textarea>
   </article>
 
   <article class="ejercicio">
