@@ -1132,6 +1132,8 @@ footer p{margin:.2rem 0}
 </footer>
 
 <script src="scripts/entrega.js"></script>
+<script>window.INGRESO_CFG = { sitio: 'modelos', materia: 'Modelos y sistemas' };</script>
+<script src="ingreso.js?v=1"></script>
 <script>
 /* Los mismos SVG de la Parte 7: el botón dibuja, no escribe el nombre. */
 const SIMBOLOS = {
@@ -1795,7 +1797,15 @@ function mostrarResultado(articulo, resultados){
 document.querySelectorAll('.corregir').forEach(function(boton){
   boton.addEventListener('click', function(){
     const articulo = boton.closest('.ejercicio');
-    mostrarResultado(articulo, resultadosArticulo(articulo));
+    const id = articulo.dataset.id || 'ejercicio';
+    const c = contexto(articulo);
+    const resultados = resultadosArticulo(articulo);
+    const res = mostrarResultado(articulo, resultados);
+    window.registrarActividad(id, 'Ejercitación · ' + id,
+      c.crudo + '\n' + res.resultados.map(function(x){
+        return (x.ok ? '✔ ' : '✘ ') + x.texto;
+      }).join('\n'),
+      { texto: c.crudo, bien: res.bien, total: res.total });
   });
 });
 
@@ -1858,7 +1868,12 @@ function evaluarQuiz(mostrar, selector, resumenId){
 }
 
 const botonQuiz = document.querySelector('.corregir-quiz');
-if (botonQuiz) botonQuiz.addEventListener('click', function(){ evaluarQuiz(true); });
+if (botonQuiz) botonQuiz.addEventListener('click', function(){
+  const r = evaluarQuiz(true);
+  window.registrarActividad('quiz-mer', 'Actividad · MER (opción múltiple)',
+    r.bien + '/' + r.total + ' respuestas correctas',
+    { bien: r.bien, total: r.total });
+});
 
 const botonLimpiarQuiz = document.querySelector('.limpiar-quiz');
 if (botonLimpiarQuiz){
@@ -1963,7 +1978,7 @@ function bloquearEvaluacionPortada(estado){
   const estado = document.getElementById('estado-eval');
 
   try {
-    if (localStorage.getItem(CLAVE_ENVIO_PORTADA)){
+    if (localStorage.getItem(window.claveProgreso('envio', CLAVE_ENVIO_PORTADA))){
       bloquearEvaluacionPortada(estado);
       return;
     }
@@ -1991,6 +2006,7 @@ function bloquearEvaluacionPortada(estado){
       apellido: apellido,
       nombre: nombre,
       curso: curso,
+      dni: (window.ALUMNO && window.ALUMNO.dni) || '',
       nota: correccion.nota,
       puntosA: correccion.puntosA,
       puntosB: correccion.puntosB,
@@ -2003,7 +2019,7 @@ function bloquearEvaluacionPortada(estado){
     };
 
     window.enviarEntrega(payload).then(function(){
-      try { localStorage.setItem(CLAVE_ENVIO_PORTADA, new Date().toISOString()); } catch (e) {}
+      try { localStorage.setItem(window.claveProgreso('envio', CLAVE_ENVIO_PORTADA), new Date().toISOString()); } catch (e) {}
       bloquearEvaluacionPortada(estado);
       estado.className = 'estado-eval ok';
       estado.textContent = '✅ Evaluación enviada. Nota: ' +
@@ -2103,7 +2119,7 @@ function configurarEnvioEvaluacion(conf){
   const estado = document.getElementById(conf.estado);
 
   try {
-    if (localStorage.getItem(conf.clave)){
+    if (localStorage.getItem(window.claveProgreso('envio', conf.clave))){
       bloquearEvaluacion(conf);
       return;
     }
@@ -2131,6 +2147,7 @@ function configurarEnvioEvaluacion(conf){
       apellido: apellido,
       nombre: nombre,
       curso: curso,
+      dni: (window.ALUMNO && window.ALUMNO.dni) || '',
       nota: correccion.nota,
       puntosA: correccion.puntosA,
       puntosB: correccion.puntosB,
@@ -2143,7 +2160,7 @@ function configurarEnvioEvaluacion(conf){
     };
 
     window.enviarEntrega(payload).then(function(){
-      try { localStorage.setItem(conf.clave, new Date().toISOString()); } catch (e) {}
+      try { localStorage.setItem(window.claveProgreso('envio', conf.clave), new Date().toISOString()); } catch (e) {}
       bloquearEvaluacion(conf);
       estado.className = 'estado-eval ok';
       estado.textContent = '✅ Evaluación enviada. Se guardó en el repositorio inform.';
