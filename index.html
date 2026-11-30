@@ -142,6 +142,28 @@ textarea.respuesta::placeholder{color:#94a3b8}
 .estado-eval{margin:.6rem 0 0; font-size:.92rem; font-weight:700; min-height:1.2em}
 .estado-eval.ok{color:#15803d}
 .estado-eval.error{color:var(--rojo)}
+.correccion-eval{
+  margin:.8rem 0 0; padding:.8rem; border:1px solid #86efac;
+  border-radius:10px; background:#f0fdf4;
+}
+.resumen-correccion{font-weight:700; color:#166534; margin-bottom:.5rem}
+.detalle-correccion summary{cursor:pointer; font-weight:700; color:var(--verde)}
+.detalle-correccion[open] summary{margin-bottom:.6rem}
+.item-correccion{
+  border-top:1px dashed #86efac; padding:.6rem 0;
+}
+.item-correccion:first-of-type{border-top:0}
+.item-correccion h4{margin:0 0 .35rem; font-size:.95rem}
+.item-correccion h4 span{font-size:.82rem; font-weight:600; color:#475569}
+.item-correccion ul, .item-correccion ol{margin:.3rem 0; padding-left:1.3rem}
+.item-correccion li{font-size:.88rem; margin:.15rem 0}
+.item-correccion li.bien{color:#166534}
+.item-correccion li.mal{color:var(--rojo)}
+.item-correccion pre{
+  white-space:pre-wrap; word-break:break-word; margin:.35rem 0 0;
+  padding:.5rem; border-radius:6px; background:#fff;
+  border:1px solid var(--borde); font-size:.82rem; color:#334155;
+}
 .forma{
   display:inline-flex; align-items:center; justify-content:center;
   min-width:92px; min-height:36px; margin:.12rem .25rem;
@@ -235,7 +257,7 @@ footer p{margin:.2rem 0}
 <header class="hero">
   <h1>Ejercitación con corrección · DER · MER · BD</h1>
   <p>En <strong>DER</strong> tocás símbolos y escribís dentro. En <strong>MER</strong> elegís los tipos de atributo y las FK de cada relación. En <strong>BD</strong> escribís SQL. Después presionás <strong>✅ Corregir</strong>.</p>
-  <p class="pista">Siete partes: <strong>1 · DER</strong>, <strong>2 · MER</strong>, <strong>3 · BD</strong>, <strong>4 · Consultas</strong>, <strong>5 · Entrega de la ejercitación</strong>, <strong>6 · Evaluación general</strong> y <strong>7 · Evaluación solo BD</strong>. Las cuatro primeras se corrigen acá mismo; las dos evaluaciones finales se envían sin corrección visible.</p>
+  <p class="pista">Siete partes: <strong>1 · DER</strong>, <strong>2 · MER</strong>, <strong>3 · BD</strong>, <strong>4 · Consultas</strong>, <strong>5 · Entrega de la ejercitación</strong>, <strong>6 · Evaluación general</strong> y <strong>7 · Evaluación solo BD</strong>. Las cuatro primeras se corrigen acá mismo; la evaluación general se envía sin corrección visible y la de BD muestra la corrección al enviar.</p>
   <p class="volver"><a href="unamasdesistemas/">← Volver a Teoría</a></p>
 </header>
 
@@ -961,7 +983,7 @@ footer p{margin:.2rem 0}
 
 <!-- ========================= EVALUACIÓN BD ========================= -->
 <section id="evaluacion-bd">
-  <h2 class="seccion">7 · Evaluación solo BD (sin corrección visible)</h2>
+  <h2 class="seccion">7 · Evaluación solo BD (corrección al enviar)</h2>
   <article class="ejercicio" data-id="evbd-crear">
     <h3>Evaluación BD · Actividad 1: crear una tabla</h3>
     <p class="consigna">
@@ -1053,7 +1075,7 @@ footer p{margin:.2rem 0}
 
   <article class="ejercicio">
     <h3>Evaluación BD · Preguntas de opción múltiple</h3>
-    <p class="consigna">Elegí una opción por pregunta. No vas a ver la corrección.</p>
+    <p class="consigna">Elegí una opción por pregunta. La corrección aparece después de enviar.</p>
     <div id="quiz-eval-bd">
       <div class="quiz-pregunta" data-correcta="b" data-pista="FOREIGN KEY ... REFERENCES apunta a la PK de otra tabla.">
         <p><strong>1.</strong> ¿Cómo se declara una clave foránea en MySQL?</p>
@@ -1120,6 +1142,7 @@ footer p{margin:.2rem 0}
       <button type="submit">Enviar evaluación</button>
     </form>
     <div class="estado-eval" id="estado-eval-bd" role="status" aria-live="polite"></div>
+    <div class="correccion-eval" id="correccion-eval-bd" aria-live="polite" hidden></div>
     <p class="nota"><strong>Privacidad:</strong> guardamos nombre, apellido, curso, respuestas, nota y fecha de envío. El contenido viaja cifrado por un canal público; no pedimos contraseñas ni datos sensibles.</p>
   </article>
 </section>
@@ -2031,7 +2054,7 @@ function bloquearEvaluacionPortada(estado){
   });
 })();
 
-/* ---------- Evaluaciones sin corrección visible ---------- */
+/* ---------- Evaluaciones con envío cifrado ---------- */
 const EVALUACIONES = {
   general: {
     form:'form-eval-general',
@@ -2049,6 +2072,8 @@ const EVALUACIONES = {
     form:'form-eval-bd',
     estado:'estado-eval-bd',
     seccion:'evaluacion-bd',
+    correccion:'correccion-eval-bd',
+    mostrarCorreccion:true,
     clave:'modelos-sistemas-bd-enviada-v1',
     quiz:'#quiz-eval-bd',
     grupos:{
@@ -2098,6 +2123,122 @@ function corregirEvaluacion(conf){
   };
 }
 
+function escaparCorreccion(texto){
+  return String(texto == null ? '' : texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function claveCorreccionEvaluacion(conf){
+  return window.claveProgreso('correccion', conf.clave);
+}
+
+function etiquetaOpcion(p, valor){
+  if (!valor) return 'sin responder';
+  const input = p.querySelector('input[value="' + valor + '"]');
+  if (!input) return valor;
+  const etiqueta = input.closest('label');
+  return etiqueta ? etiqueta.textContent.trim() : input.value;
+}
+
+function mostrarCorreccionEvaluacion(conf, correccion){
+  const destino = document.getElementById(conf.correccion);
+  if (!destino || !conf.mostrarCorreccion) return;
+
+  const detalle = String(correccion.detalle || '').split('\n');
+  let resumen = 'Corrección guardada.';
+  for (let i = 0; i < detalle.length; i++){
+    if (detalle[i].indexOf('Nota:') === 0){ resumen = detalle[i]; break; }
+  }
+
+  const ids = (conf.grupos.A || []).concat(conf.grupos.B || [], conf.grupos.C || []);
+  const preguntas = Array.from(document.querySelectorAll(conf.quiz + ' .quiz-pregunta'));
+  const correctas = {};
+  const elegidas = {};
+  preguntas.forEach(function(p, i){
+    const n = i + 1;
+    const marcada = p.querySelector('input:checked');
+    correctas[n] = etiquetaOpcion(p, p.dataset.correcta);
+    elegidas[n] = marcada ? etiquetaOpcion(p, marcada.value) : 'sin responder';
+  });
+
+  let html = '<div class="resumen-correccion">' + escaparCorreccion(resumen) + '</div>';
+  html += '<details class="detalle-correccion"><summary>Ver corrección detallada</summary>';
+
+  ids.forEach(function(id){
+    if (!correccion.respuestas || !correccion.respuestas[id]) return;
+    const articulo = document.querySelector('.ejercicio[data-id="' + id + '"]');
+    if (!articulo) return;
+    const prefijo = id.toUpperCase() + ' · ';
+    const propias = detalle.filter(function(linea){ return linea.indexOf(prefijo) === 0; });
+    if (!propias.length) return;
+
+    let bien = 0;
+    const items = propias.map(function(linea){
+      const ok = /: OK$/.test(linea);
+      if (ok) bien++;
+      const texto = linea.slice(prefijo.length)
+        .replace(/: OK$/, ': ✔')
+        .replace(/: FALTA$/, ': ✘');
+      return '<li class="' + (ok ? 'bien' : 'mal') + '">' + escaparCorreccion(texto) + '</li>';
+    }).join('');
+
+    const titular = articulo.querySelector('h3');
+    const nombre = titular ? titular.textContent.trim() : id;
+    html += '<div class="item-correccion' + (bien === propias.length ? ' ok' : ' parcial') + '">';
+    html += '<h4>' + (bien === propias.length ? '✅ ' : '✍️ ') + escaparCorreccion(nombre) +
+            ' <span>(' + bien + '/' + propias.length + ')</span></h4>';
+    html += '<ul>' + items + '</ul>';
+    html += '<pre>' + escaparCorreccion(correccion.respuestas[id].texto || '(sin respuesta)') + '</pre>';
+    html += '</div>';
+  });
+
+  const lineasQuiz = detalle.filter(function(linea){ return linea.indexOf('Opción múltiple ') === 0; });
+  if (lineasQuiz.length){
+    let bienQuiz = 0;
+    const opciones = lineasQuiz.map(function(linea, i){
+      const ok = /: OK$/.test(linea);
+      if (ok) bienQuiz++;
+      const n = i + 1;
+      return '<li class="' + (ok ? 'bien' : 'mal') + '">' +
+             'Elegiste: ' + escaparCorreccion(elegidas[n]) +
+             '<br>Correcta: ' + escaparCorreccion(correctas[n]) + '</li>';
+    }).join('');
+    html += '<div class="item-correccion">';
+    html += '<h4>✍️ Evaluación BD · Preguntas de opción múltiple <span>(' +
+            bienQuiz + '/' + lineasQuiz.length + ')</span></h4>';
+    html += '<ol>' + opciones + '</ol>';
+    html += '</div>';
+  }
+
+  html += '</details>';
+  destino.innerHTML = html;
+  destino.hidden = false;
+}
+
+function restaurarCorreccionEvaluacion(conf){
+  if (!conf.mostrarCorreccion) return;
+  try {
+    const guardada = localStorage.getItem(claveCorreccionEvaluacion(conf));
+    if (guardada) mostrarCorreccionEvaluacion(conf, JSON.parse(guardada));
+  } catch (e) { /* sin corrección guardada */ }
+}
+
+function verificarBloqueoTrasIngreso(conf){
+  window.addEventListener('ingreso-listo', function(){
+    if (!window.ALUMNO || !window.ALUMNO.dni) return;
+    try {
+      if (localStorage.getItem(window.claveProgreso('envio', conf.clave))){
+        bloquearEvaluacion(conf);
+        restaurarCorreccionEvaluacion(conf);
+      }
+    } catch (e) { /* sin almacenamiento local */ }
+  });
+}
+
 function bloquearEvaluacion(conf){
   const seccion = document.getElementById(conf.seccion);
   if (seccion){
@@ -2121,9 +2262,13 @@ function configurarEnvioEvaluacion(conf){
   try {
     if (localStorage.getItem(window.claveProgreso('envio', conf.clave))){
       bloquearEvaluacion(conf);
+      restaurarCorreccionEvaluacion(conf);
       return;
     }
   } catch (e) { /* sin almacenamiento local */ }
+
+  restaurarCorreccionEvaluacion(conf);
+  verificarBloqueoTrasIngreso(conf);
 
   form.addEventListener('submit', function(e){
     e.preventDefault();
@@ -2161,9 +2306,15 @@ function configurarEnvioEvaluacion(conf){
 
     window.enviarEntrega(payload).then(function(){
       try { localStorage.setItem(window.claveProgreso('envio', conf.clave), new Date().toISOString()); } catch (e) {}
+      if (conf.mostrarCorreccion){
+        try { localStorage.setItem(claveCorreccionEvaluacion(conf), JSON.stringify(correccion)); } catch (e) {}
+        mostrarCorreccionEvaluacion(conf, correccion);
+      }
       bloquearEvaluacion(conf);
       estado.className = 'estado-eval ok';
-      estado.textContent = '✅ Evaluación enviada. Se guardó en el repositorio inform.';
+      estado.textContent = conf.mostrarCorreccion
+        ? '✅ Evaluación enviada. La corrección está abajo.'
+        : '✅ Evaluación enviada. Se guardó en el repositorio inform.';
     }).catch(function(error){
       estado.className = 'estado-eval error';
       estado.textContent = '❌ No se pudo enviar: ' + error.message;
